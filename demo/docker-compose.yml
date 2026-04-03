@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  ocipi-db:
+    image: postgres:16
+    container_name: demo-ocipi-db
+    environment:
+      POSTGRES_DB: ocipi
+      POSTGRES_USER: ocipi
+      POSTGRES_PASSWORD: ocipi
+    ports:
+      - "5432:5432"
+    volumes:
+      - ../demo-systems/ocipi-db/sql:/docker-entrypoint-initdb.d
+
+  status-db:
+    image: postgres:16
+    container_name: demo-status-db
+    environment:
+      POSTGRES_DB: status
+      POSTGRES_USER: status
+      POSTGRES_PASSWORD: status
+    ports:
+      - "5433:5432"

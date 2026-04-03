@@ -1,0 +1,52 @@
+# Managed Manifest
+# File: platform/tekton/examples/pipelinerun-d7i.yaml
+# Purpose: Example PipelineRun manifest for manual validation and troubleshooting.
+# Owner: integration-hub platform team
+
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: d7i-ci-
+  namespace: ci-pipelines-ns
+spec:
+  taskRunTemplate:
+    serviceAccountName: app-ci-bot
+  pipelineRef:
+    name: app-ci-cd-pipeline
+  workspaces:
+    - name: source
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 2Gi
+    - name: dockerconfig
+      secret:
+        secretName: registry-auth-secret
+    - name: maven-server-secret
+      secret:
+        secretName: maven-repo-credentials
+  params:
+    - name: repo-url
+      value: https://github.com/arencloud/integration-hub-service.git
+    - name: gitops-repo-url
+      value: https://github.com/your-org/integration-hub-service-gitops.git
+    - name: revision
+      value: main
+    - name: context-dir
+      value: demo-systems/d7i-soap-service
+    - name: image-repo
+      value: quay.io/rh-ee-egevorky/d7i-soap-service
+    - name: image-tag
+      value: ""
+    - name: app-version
+      value: ""
+    - name: kustomization-path
+      value: platform/apps/d7i-soap/overlays/prod
+    - name: scanner-type
+      value: trivy
+    - name: trivy-severity
+      value: CRITICAL
+    - name: enable-3scale-onboarding
+      value: "false"

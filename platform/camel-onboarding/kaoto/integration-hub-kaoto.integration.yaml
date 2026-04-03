@@ -1,0 +1,30 @@
+# Managed Manifest
+# File: platform/camel-onboarding/kaoto/integration-hub-kaoto.integration.yaml
+# Purpose: Kaoto-friendly Camel integration manifest for onboarding and low-code route editing.
+# Owner: integration-hub platform team
+
+apiVersion: camel.apache.org/v1
+kind: Integration
+metadata:
+  name: integration-hub-kaoto-flow
+  namespace: camel-integration-ns
+  labels:
+    app.kubernetes.io/name: integration-hub-kaoto-flow
+spec:
+  flows:
+    - from:
+        uri: "kafka:topic-ehurt"
+        parameters:
+          brokers: "my-cluster-kafka-bootstrap.kafka.svc:9092"
+          groupId: "kaoto-ehurt-consumer"
+        steps:
+          - setHeader:
+              name: correlationId
+              simple: "${header[kafka.KEY]}"
+          - to: "http://ehurt-service.ehurt-ns.svc.cluster.local:8083/api/process"
+          - setBody:
+              simple: '{"correlationId":"${header.correlationId}","routeId":"camel-route-3-ehurt","target":"EHURT","status":"SUCCESS","details":"Processed by Camel K Kaoto flow"}'
+          - setHeader:
+              name: Content-Type
+              constant: application/json
+          - to: "http://integration-hub.integration-hub-ns.svc.cluster.local:8080/api/integration/route-status"

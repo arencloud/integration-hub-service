@@ -1,0 +1,2 @@
+# Temporary allowlist for base UBI package CVE until Red Hat base image refresh reaches builder/runtime streams.
+CVE-2026-4519
